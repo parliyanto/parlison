@@ -23,14 +23,16 @@ const SAMPLE = JSON.stringify(
   2
 );
 
-const isValid = (text) => {
+// Number of top-level entries, or null when the text is not valid JSON.
+const countNodes = (text) => {
   try {
-    JSON.parse(text);
-    return true;
+    const value = JSON.parse(text);
+    return value !== null && typeof value === "object" ? Object.keys(value).length : 1;
   } catch {
-    return false;
+    return null;
   }
 };
+const isValid = (text) => countNodes(text) !== null;
 
 function CopyRow({ label, value }) {
   const [copied, setCopied] = useState(false);
@@ -61,7 +63,8 @@ export default function Editor() {
   const fileRef = useRef(null);
 
   const [blobId, setBlobId] = useState(null);
-  const [valid, setValid] = useState(true);
+  const [nodes, setNodes] = useState(0);
+  const valid = nodes !== null;
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(true);
   const [treeMode, setTreeMode] = useState("tree");
@@ -69,24 +72,36 @@ export default function Editor() {
   const closeDialog = useCallback(() => setDialog(null), []);
 
   // The code editor's text is the document; the tree follows it.
-  const showText = useCallback((text) => {
-    code.current.updateText(text);
-    const ok = isValid(text);
-    if (ok) tree.current.updateText(text);
-    setValid(ok);
+  const syncTree = useCallback((text) => {
+    const count = countNodes(text);
+    if (count !== null) {
+      tree.current.updateText(text);
+      // updateText ignores a changed key order, so reload the tree in that case.
+      if (JSON.stringify(tree.current.get()) !== JSON.stringify(JSON.parse(text))) {
+        tree.current.setText(text);
+      }
+    }
+    setNodes(count);
   }, []);
+  // Opens a document: undo cannot go back past this point.
+  const openText = useCallback((text) => {
+    code.current.setText(text);
+    syncTree(text);
+  }, [syncTree]);
 
   useEffect(() => {
-    code.current = new JSONEditor(codeRef.current, {
-      mode: "code",
-      mainMenuBar: false,
-      onChangeText: (text) => {
-        const ok = isValid(text);
-        if (ok) tree.current.updateText(text);
-        setValid(ok);
-        setDirty(true);
-      },
-    });
+    const onCodeChange = (text) => {
+      syncTree(text);
+      setDirty(true);
+    };
+    code.current = new JSONEditor(codeRef.current, { mode: "code", onChangeText: onCodeChange });
+    // The Sort and Transform buttons change the text through update() without
+    // calling onChangeText, so report those changes here.
+    const { update } = code.current;
+    code.current.update = function (json) {
+      update.call(this, json);
+      onCodeChange(this.getText());
+    };
     code.current.aceEditor.setTheme("ace/theme/one_dark");
     code.current.aceEditor.setOptions({ fontSize: 14 });
 
@@ -94,7 +109,7 @@ export default function Editor() {
       mode: "tree",
       onChangeText: (text) => {
         code.current.updateText(text);
-        setValid(true);
+        setNodes(countNodes(text));
         setDirty(true);
       },
     });
@@ -123,7 +138,7 @@ export default function Editor() {
         }
       }
       if (cancelled) return;
-      showText(text);
+      openText(text);
       setBusy(false);
     })();
 
@@ -132,7 +147,7 @@ export default function Editor() {
       code.current.destroy();
       tree.current.destroy();
     };
-  }, [showText]);
+  }, [openText, syncTree]);
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -145,7 +160,8 @@ export default function Editor() {
   }, [dirty]);
 
   const replaceText = (text) => {
-    showText(text);
+    code.current.updateText(text);
+    syncTree(text);
     setDirty(true);
   };
 
@@ -187,7 +203,7 @@ export default function Editor() {
   const detach = (text) => {
     setBlobId(null);
     window.history.replaceState({}, "", "/");
-    showText(text);
+    openText(text);
     setDirty(false);
   };
 
@@ -223,15 +239,13 @@ export default function Editor() {
     if (file) replaceText(await file.text());
   };
 
-  const status = busy ? "Working..." : dirty ? "Unsaved changes" : blobId ? "Saved" : "Not saved yet";
+  const status = busy ? "Working..." : dirty ? "Unsaved changes" : blobId ? "Saved" : "Not saved";
 
   return (
     <>
       <div className="action-bar">
         <button className={`nav-btn ${dirty ? "active" : ""}`} onClick={save} disabled={busy}>Save</button>
         <button className="nav-btn" onClick={clear} disabled={busy}>Clear</button>
-        <button className="nav-btn" onClick={() => code.current.format()} disabled={!valid || busy}>Format</button>
-        <button className="nav-btn" onClick={() => code.current.compact()} disabled={!valid || busy}>Compact</button>
         <button className="nav-btn" onClick={() => fileRef.current.click()} disabled={busy}>Upload</button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={upload} />
         <button className="nav-btn" onClick={download} disabled={busy}>Download</button>
@@ -243,22 +257,24 @@ export default function Editor() {
             <button className="nav-btn warning" onClick={remove} disabled={busy}>Delete</button>
           </>
         )}
-        <span className="status" role="status">
-          <span className={valid ? "ok" : "error-text"}>{valid ? "Valid JSON" : "Invalid JSON"}</span>
-          {" · "}
-          {status}
+        <span className={`status ${valid ? "ok" : "error-text"}`} role="status">
+          {valid ? "Valid JSON" : "Invalid JSON"}
         </span>
       </div>
 
       <SplitPane name="editor">
         <div className="editor-card dark">
-          <div className="header-dark">Code</div>
+          <div className="header-dark panel-head">
+            Code
+            <span className="panel-info save-state" role="status">{status}</span>
+          </div>
           <div ref={codeRef} className="jsoneditor-panel" />
         </div>
         <div className="editor-card dark">
           <div className="header-light panel-head">
             Tree
             <span>
+              {valid && <span className="panel-info">{nodes} {nodes === 1 ? "node" : "nodes"}</span>}
               {["tree", "view"].map((m) => (
                 <button
                   key={m}

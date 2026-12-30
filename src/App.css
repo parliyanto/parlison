@@ -545,3 +545,27 @@ div.jsoneditor-statusbar {
   .split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .splitter { display: none; }
 }
+
+/* Panel headers and editor toolbars */
+.panel-head { min-height: 44px; }
+.panel-info { font-size: 13px; font-weight: 400; color: var(--text); }
+div.jsoneditor-menu button[disabled] { opacity: 0.4 !important; filter: brightness(2) !important; }
+
+/* Sort and Transform dialogs */
+.pico-content.jsoneditor-modal { background: #21252b !important; border: 1px solid #3a3f4b; border-radius: 10px !important; }
+.pico-content .pico-modal-header { background: #2d3139 !important; color: #e6edf3 !important; border-radius: 9px 9px 0 0; }
+.pico-content.jsoneditor-modal,
+.pico-content.jsoneditor-modal table th,
+.pico-content.jsoneditor-modal table td { color: #e6edf3 !important; }
+.pico-content.jsoneditor-modal a,
+.pico-content .jsoneditor-jmespath-label { color: var(--accent) !important; }
+.pico-content.jsoneditor-modal select,
+.pico-content.jsoneditor-modal textarea,
+.pico-content.jsoneditor-modal input,
+.pico-content.jsoneditor-modal #query,
+.pico-content .selectr-selected,
+.pico-content .selectr-options-container,
+.pico-content .selectr-input { background-color: #1a1d23 !important; color: #e6edf3 !important; border-color: #3a3f4b !important; }
+.pico-content .selectr-option.active { background-color: #2b313d !important; color: var(--accent) !important; }
+.pico-content .jsoneditor-button-group.jsoneditor-button-group-value-asc input.jsoneditor-button-asc,
+.pico-content .jsoneditor-button-group.jsoneditor-button-group-value-desc input.jsoneditor-button-desc { background-color: var(--accent) !important; color: #0d1117 !important; }
