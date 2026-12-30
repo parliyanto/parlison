@@ -569,3 +569,5 @@ div.jsoneditor-menu button[disabled] { opacity: 0.4 !important; filter: brightne
 .pico-content .selectr-option.active { background-color: #2b313d !important; color: var(--accent) !important; }
 .pico-content .jsoneditor-button-group.jsoneditor-button-group-value-asc input.jsoneditor-button-asc,
 .pico-content .jsoneditor-button-group.jsoneditor-button-group-value-desc input.jsoneditor-button-desc { background-color: var(--accent) !important; color: #0d1117 !important; }
+
+a.app-name { display: inline-flex; align-items: center; gap: 10px; }

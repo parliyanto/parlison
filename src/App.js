@@ -15,7 +15,10 @@ export default function App() {
   return (
     <div className="App">
       <header className="top-navbar left-aligned">
-        <a className="app-name" href="/">Parlison</a>
+        <a className="app-name" href="/">
+          <img src={`${process.env.PUBLIC_URL}/favicon.svg`} alt="" width="30" height="30" />
+          Parlison
+        </a>
         <nav className="nav-actions">
           {link("/", "New")}
           {link("/sql", "SQL Editor", path === "/sql")}
