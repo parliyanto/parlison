@@ -1,5 +1,7 @@
 node_modules/
 build/
 data/
-.env
 backup/
+.vercel
+.env*
+!.env.example
