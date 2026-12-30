@@ -23,3 +23,9 @@ export const rememberBlob = (id) => write(BLOBS, [id, ...knownBlobs().filter((b)
 
 export const savedQueries = () => read(QUERIES, []);
 export const storeQueries = (queries) => write(QUERIES, queries);
+
+export const savedSplit = (name, fallback) => {
+  const value = read(`parlison.split.${name}`, fallback);
+  return typeof value === "number" ? value : fallback;
+};
+export const storeSplit = (name, percent) => write(`parlison.split.${name}`, percent);

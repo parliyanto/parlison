@@ -8,6 +8,7 @@ import { downloadText } from "../download";
 import { forgetBlob, rememberBlob } from "../localData";
 import MakeRequest from "./MakeRequest";
 import Modal from "./Modal";
+import SplitPane from "./SplitPane";
 
 const SAMPLE = JSON.stringify(
   {
@@ -249,7 +250,7 @@ export default function Editor() {
         </span>
       </div>
 
-      <div className="container">
+      <SplitPane name="editor">
         <div className="editor-card dark">
           <div className="header-dark">Code</div>
           <div ref={codeRef} className="jsoneditor-panel" />
@@ -271,7 +272,7 @@ export default function Editor() {
           </div>
           <div ref={treeRef} className="jsoneditor-panel" />
         </div>
-      </div>
+      </SplitPane>
 
       {dialog?.type === "request" && (
         <MakeRequest body={code.current.getText()} onClose={closeDialog} />

@@ -6,6 +6,7 @@ import { editorUrl, saveBlob } from "../api";
 import { runBlobSql } from "../blobSql";
 import { downloadText } from "../download";
 import { knownBlobs, rememberBlob, savedQueries, storeQueries } from "../localData";
+import SplitPane from "./SplitPane";
 
 const MAX_ROWS_SHOWN = 500;
 const EXAMPLE = `SELECT
@@ -120,7 +121,7 @@ export default function SqlEditor() {
         <span className="status">{blobCount} JSON in this browser</span>
       </div>
 
-      <div className="sql-layout">
+      <SplitPane name="sql" initial={75}>
         <div className="sql-main">
           <div className="editor-card dark sql-code">
             <div className="header-dark">SQL</div>
@@ -176,7 +177,7 @@ export default function SqlEditor() {
             </div>
           ))}
         </aside>
-      </div>
+      </SplitPane>
     </>
   );
 }
