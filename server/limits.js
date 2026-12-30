@@ -6,7 +6,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULTS = {
   readsPerMinute: 300,
   writesPerMinute: 30,
-  // Shared by all visitors, so faking an IP address does not get around it.
+  // Shared by all visitors of one server process.
   bytesPerDay: 100 * MB,
 };
 
@@ -19,9 +19,8 @@ const perVisitor = (limit, skip) =>
     skip,
     standardHeaders: "draft-7",
     legacyHeaders: false,
-    // On Render, requests arrive through Cloudflare, which sets this header.
-    keyGenerator: (req) =>
-      ipKeyGenerator((process.env.RENDER && req.get("CF-Connecting-IP")) || req.ip),
+    // Vercel overwrites X-Forwarded-For, so visitors cannot fake req.ip there.
+    keyGenerator: (req) => ipKeyGenerator(req.ip),
     message: { message: "Too many requests. Please wait a minute and try again." },
   });
 
@@ -35,7 +34,8 @@ function createLimits(options) {
       perVisitor(readsPerMinute, (req) => !isRead(req)),
       perVisitor(writesPerMinute, isRead),
     ],
-    // Runs after the body is parsed. Counts are in memory and reset on restart.
+    // Runs after the body is parsed. Counts are in memory: they reset on restart,
+    // and on Vercel each running copy of the function keeps its own.
     dailyBytes(req, res, next) {
       if (Date.now() >= resetAt) {
         resetAt = Date.now() + DAY_MS;

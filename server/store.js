@@ -96,8 +96,8 @@ function createStoreFromEnv(env = process.env) {
     throw new Error("Set both SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or neither.");
   }
   if (url) return createSupabaseStore(url, key);
-  if (env.RENDER) {
-    throw new Error("Files are not kept on Render. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+  if (env.VERCEL) {
+    throw new Error("Files are not kept on Vercel. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
   }
   return createFileStore(path.resolve(env.DATA_DIR || path.join(__dirname, "..", "data")));
 }
