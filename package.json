@@ -1,0 +1,43 @@
+{
+  "name": "parlison",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.9 <25"
+  },
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run server\" \"npm start\"",
+    "server": "node --env-file-if-exists=.env server/index.js",
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test:api": "node --test server/api.test.js",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject",
+    "check:supabase": "node --env-file-if-exists=.env server/check-supabase.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.81.0",
+    "ace-builds": "^1.43.4",
+    "concurrently": "^9.2.5",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.6",
+    "http-proxy-middleware": "^2.0.12",
+    "jsoneditor": "^10.4.2",
+    "react": "^18.2.0",
+    "react-ace": "^14.0.1",
+    "react-dom": "^18.2.0",
+    "react-scripts": "5.0.1"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}
