@@ -2,9 +2,10 @@ import React from "react";
 import "./App.css";
 import ApiDocs from "./components/ApiDocs";
 import Editor from "./components/Editor";
+import MyJson from "./components/MyJson";
 import SqlEditor from "./components/SqlEditor";
 
-const PAGES = { "/api": ApiDocs, "/sql": SqlEditor };
+const PAGES = { "/api": ApiDocs, "/my": MyJson, "/sql": SqlEditor };
 
 export default function App() {
   const path = window.location.pathname.replace(/(.)\/$/, "$1");
@@ -21,6 +22,7 @@ export default function App() {
         </a>
         <nav className="nav-actions">
           {link("/", "New")}
+          {link("/my", "My JSON", path === "/my")}
           {link("/sql", "SQL Editor", path === "/sql")}
           {link("/api", "API", path === "/api")}
         </nav>

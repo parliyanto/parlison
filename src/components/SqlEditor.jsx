@@ -99,7 +99,7 @@ export default function SqlEditor() {
     setBusy(true);
     setError(null);
     try {
-      const id = await saveBlob(null, JSON.stringify(toObjects(result), null, 2));
+      const { id } = await saveBlob(null, JSON.stringify(toObjects(result), null, 2), "SQL result");
       rememberBlob(id);
       setBlobCount(knownBlobs().length);
       setExported(id);
@@ -161,7 +161,7 @@ export default function SqlEditor() {
         <aside className="editor-card dark sql-side">
           <h2>Blobs table</h2>
           <p>
-            <code>blob_id</code> is the id and <code>data</code> is the JSON. The table holds every
+            <code>blob_id</code> is the id, <code>title</code> is the title and <code>data</code> is the JSON. The table holds every
             JSON you saved or opened in this browser. Queries run on a copy, so they never change
             your saved JSON.
           </p>

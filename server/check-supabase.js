@@ -8,11 +8,14 @@ async function main() {
     throw new Error("Fill in SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env, then save the file.");
   }
   const store = createSupabaseStore(url, key);
-  const id = await store.create('{"test":1}');
+  const id = await store.create('{"test":1}', "Connection test");
   try {
-    assert.equal(await store.read(id), '{"test":1}');
+    assert.deepEqual(await store.read(id), { text: '{"test":1}', title: "Connection test" });
     assert.equal(await store.update(id, '{"test":2}'), true);
-    assert.equal(await store.read(id), '{"test":2}');
+    assert.deepEqual(await store.read(id), { text: '{"test":2}', title: "Connection test" });
+    const [item] = await store.list([id]);
+    assert.equal(item.title, "Connection test");
+    if (!item.updatedAt) console.log("Note: run server/supabase.sql to record when a JSON was last changed.");
   } finally {
     assert.equal(await store.remove(id), true);
   }

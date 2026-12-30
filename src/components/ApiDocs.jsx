@@ -27,6 +27,11 @@ export default function ApiDocs() {
       example: `curl -i -X DELETE ${base}/api/jsonBlob/${ID}`,
     },
     {
+      title: "Titles",
+      text: "Send the X-jsonblob-title header, percent-encoded, with POST or PUT to set a title of up to 100 characters. GET returns it in the same header. To read the details of several blobs, list up to 100 ids.",
+      example: `curl -X PUT ${json} -H "X-jsonblob-title: Store%20products" -d '{}' ${base}/api/jsonBlob/${ID}\ncurl "${base}/api/jsonBlob?ids=${ID},${ID}"`,
+    },
+    {
       title: "Custom URLs",
       text: "GET, PUT and DELETE accept any path under /api/ that contains the blob id. You can also leave the id out of the path and send it in the X-jsonblob header.",
       example: `curl ${base}/api/company/${ID}/employees\ncurl -H "X-jsonblob: ${ID}" ${base}/api/company/employees`,

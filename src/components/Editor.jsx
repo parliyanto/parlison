@@ -3,12 +3,13 @@ import "jsoneditor/dist/jsoneditor.css";
 import JSONEditor from "jsoneditor";
 import "ace-builds/src-noconflict/theme-one_dark";
 import "ace-builds/src-noconflict/mode-json";
-import { apiUrl, deleteBlob, editorUrl, loadBlob, saveBlob } from "../api";
+import { MAX_TITLE, apiUrl, deleteBlob, editorUrl, loadBlob, saveBlob } from "../api";
 import { downloadText } from "../download";
 import { forgetBlob, rememberBlob } from "../localData";
 import MakeRequest from "./MakeRequest";
 import Modal from "./Modal";
 import SplitPane from "./SplitPane";
+import TitleDialog from "./TitleDialog";
 
 const SAMPLE = JSON.stringify(
   {
@@ -63,6 +64,9 @@ export default function Editor() {
   const fileRef = useRef(null);
 
   const [blobId, setBlobId] = useState(null);
+  const [title, setTitle] = useState("");
+  const titleRef = useRef(title);
+  titleRef.current = title;
   const [nodes, setNodes] = useState(0);
   const valid = nodes !== null;
   const [dirty, setDirty] = useState(false);
@@ -120,9 +124,13 @@ export default function Editor() {
       let text = SAMPLE;
       if (id) {
         try {
-          text = await loadBlob(id);
+          const blob = await loadBlob(id);
+          text = blob.text;
           rememberBlob(id);
-          if (!cancelled) setBlobId(id);
+          if (!cancelled) {
+            setBlobId(id);
+            setTitle(blob.title);
+          }
         } catch (err) {
           if (cancelled) return;
           text = "{}";
@@ -165,20 +173,36 @@ export default function Editor() {
     setDirty(true);
   };
 
-  const save = async () => {
+  useEffect(() => {
+    document.title = title.trim()
+      ? `${title.trim()} | Parlison`
+      : "Parlison: create, edit, format and share JSON";
+  }, [title]);
+
+  const save = () => {
     if (busy) return;
     const text = code.current.getText();
     if (!isValid(text)) {
       setDialog({ type: "message", title: "Invalid JSON", message: "Please fix it before saving." });
       return;
     }
+    if (!blobId && !title.trim()) setDialog({ type: "title" });
+    else store(text, title);
+  };
+
+  const store = async (text, name) => {
+    setDialog(null);
+    setTitle(name);
     setBusy(true);
     try {
-      const id = await saveBlob(blobId, text);
+      const saved = await saveBlob(blobId, text, name);
+      const { id } = saved;
       setBlobId(id);
       rememberBlob(id);
       // Edits typed while the request was running are still unsaved.
-      setDirty(code.current.getText() !== text);
+      const sameTitle = titleRef.current === name;
+      if (sameTitle) setTitle(saved.title);
+      setDirty(!sameTitle || code.current.getText() !== text);
       window.history.replaceState({}, "", `/${id}`);
       setDialog({ type: "links", title: "Your JSON is saved" });
     } catch (err) {
@@ -202,6 +226,7 @@ export default function Editor() {
 
   const detach = (text) => {
     setBlobId(null);
+    setTitle("");
     window.history.replaceState({}, "", "/");
     openText(text);
     setDirty(false);
@@ -262,6 +287,21 @@ export default function Editor() {
         </span>
       </div>
 
+      <div className="title-bar">
+        <input
+          className="text-input"
+          aria-label="Title"
+          placeholder="Untitled. Click to add a title"
+          maxLength={MAX_TITLE}
+          value={title}
+          disabled={busy && !blobId}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            setDirty(true);
+          }}
+        />
+      </div>
+
       <SplitPane name="editor">
         <div className="editor-card dark">
           <div className="header-dark panel-head">
@@ -292,6 +332,13 @@ export default function Editor() {
 
       {dialog?.type === "request" && (
         <MakeRequest body={code.current.getText()} onClose={closeDialog} />
+      )}
+      {dialog?.type === "title" && (
+        <TitleDialog
+          maxLength={MAX_TITLE}
+          onSave={(name) => store(code.current.getText(), name)}
+          onClose={closeDialog}
+        />
       )}
       {dialog?.type === "message" && (
         <Modal title={dialog.title} onClose={closeDialog}><p>{dialog.message}</p></Modal>

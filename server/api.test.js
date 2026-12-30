@@ -57,6 +57,30 @@ test("custom URLs: id in path or X-jsonblob header", async () => {
   assert.equal((await fetch(`${base}/api/company/staff`)).status, 404);
 });
 
+test("titles are kept, changed and listed", async () => {
+  const titled = (title) => ({ "X-jsonblob-title": encodeURIComponent(title) });
+  const created = await send("POST", "/api/jsonBlob", "{}", titled("  Produk\n toko 😀 "));
+  const id = created.headers.get("x-jsonblob");
+  const url = `/api/jsonBlob/${id}`;
+  const title = async () => decodeURIComponent((await fetch(base + url)).headers.get("x-jsonblob-title"));
+  assert.equal(await title(), "Produk toko 😀");
+  await send("PUT", url, "[1]");
+  assert.equal(await title(), "Produk toko 😀");
+  await send("PUT", url, "[1]", titled("é".repeat(150)));
+  assert.equal(await title(), "é".repeat(100));
+
+  const other = (await send("POST", "/api/jsonBlob", "{}")).headers.get("x-jsonblob");
+  const list = await (await fetch(`${base}/api/jsonBlob?ids=${id},${MISSING},${other},x`)).json();
+  assert.deepEqual(list.map((b) => [b.id, b.title, b.size]), [[id, "é".repeat(100), 3], [other, "", 2]]);
+  await send("PUT", url, "[1]", titled(""));
+  assert.equal(await title(), "");
+
+  assert.equal((await send("POST", "/api/jsonBlob", "{}", { "X-jsonblob-title": "%E0%A4%A" })).status, 400);
+  assert.equal((await fetch(`${base}/api/jsonBlob`)).status, 400);
+  const many = Array.from({ length: 101 }, (_, i) => MISSING.slice(0, -3) + String(i).padStart(3, "0"));
+  assert.equal((await fetch(`${base}/api/jsonBlob?ids=${many}`)).status, 400);
+});
+
 test("rejects bad input", async () => {
   assert.equal((await send("POST", "/api/jsonBlob", "{bad")).status, 400);
   assert.equal((await send("POST", "/api/jsonBlob")).status, 400);

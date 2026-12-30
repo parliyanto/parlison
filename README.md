@@ -12,6 +12,8 @@
 
 <img src=".github/assets/features.svg" alt="Editor kode dan tree, share lewat link, REST API, SQL di browser, kirim request, upload dan download file" width="100%">
 
+Tiap JSON bisa diberi judul, dan halaman [My JSON](https://parlison-pi.vercel.app/my) menampilkan semua yang pernah kamu simpan atau buka di browser itu.
+
 <img src=".github/assets/h-tampilan.svg" alt="Tampilan" height="56">
 
 <img src=".github/assets/home.png" alt="Editor kode di kiri dan tree di kanan" width="49%"> <img src=".github/assets/sql.png" alt="SQL Editor dengan tabel hasil query" width="49%">
@@ -22,6 +24,7 @@
 | --- | --- | --- |
 | `POST` | `/api/jsonBlob` | Simpan JSON baru. Link-nya ada di header `Location` |
 | `GET` | `/api/jsonBlob/<id>` | Ambil JSON |
+| `GET` | `/api/jsonBlob?ids=<id>,<id>` | Judul, ukuran, dan waktu beberapa JSON |
 | `PUT` | `/api/jsonBlob/<id>` | Ganti isi JSON |
 | `DELETE` | `/api/jsonBlob/<id>` | Hapus JSON |
 
@@ -30,7 +33,7 @@ curl -i -X POST -H "Content-Type: application/json" \
   -d '{"nama":"budi"}' https://parlison-pi.vercel.app/api/jsonBlob
 ```
 
-`GET`, `PUT`, dan `DELETE` juga menerima URL bebas seperti `/api/toko/<id>/produk`, atau id lewat header `X-jsonblob`.
+`GET`, `PUT`, dan `DELETE` juga menerima URL bebas seperti `/api/toko/<id>/produk`, atau id lewat header `X-jsonblob`. Judul dikirim lewat header `X-jsonblob-title` (percent-encoded).
 
 <img src=".github/assets/h-jalan.svg" alt="Jalankan sendiri" height="56">
 

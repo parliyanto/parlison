@@ -571,3 +571,43 @@ div.jsoneditor-menu button[disabled] { opacity: 0.4 !important; filter: brightne
 .pico-content .jsoneditor-button-group.jsoneditor-button-group-value-desc input.jsoneditor-button-desc { background-color: var(--accent) !important; color: #0d1117 !important; }
 
 a.app-name { display: inline-flex; align-items: center; gap: 10px; }
+
+/* Titles and the My JSON page */
+.text-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #3a3f4b;
+  border-radius: 6px;
+  background: #1a1d23;
+  color: #e6edf3;
+  font: inherit;
+}
+.text-input:focus { outline: none; border-color: var(--accent); }
+.title-bar { padding: 0 18px 8px; }
+.title-bar .text-input { font-weight: 600; }
+.my-json { width: 100%; max-width: 960px; margin: 0 auto; padding: 16px 20px 60px; }
+.my-json h1 { color: #e6edf3; }
+.my-json a { color: var(--accent); }
+.my-json ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.my-json li {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 14px 16px;
+  box-shadow: none;
+  border: 1px solid #3a3f4b;
+}
+.my-json .my-title { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.my-info { grid-row: 2; font-size: 13px; }
+.my-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 700px) {
+  .my-json li { grid-template-columns: minmax(0, 1fr); }
+  .my-actions { grid-column: 1; grid-row: 3; margin-top: 6px; }
+}
+
+@media (max-width: 700px) {
+  .top-navbar.left-aligned, .top-navbar.left-aligned .nav-actions { flex-wrap: wrap; }
+  .top-navbar.left-aligned .nav-actions { margin-left: 0; }
+}

@@ -11,7 +11,7 @@ async function loadKnownBlobs() {
     while (queue.length) {
       const id = queue.shift();
       try {
-        blobs.push([id, await loadBlob(id)]);
+        blobs.push({ id, ...(await loadBlob(id)) });
       } catch (err) {
         if (err.status !== 404) throw err;
         forgetBlob(id); // deleted elsewhere
@@ -49,12 +49,12 @@ export async function runBlobSql(sql) {
 
   const work = async () => {
     await call({ action: "open" });
-    await call({ action: "exec", sql: "CREATE TABLE blobs (blob_id TEXT PRIMARY KEY, data TEXT)" });
-    for (const [id, data] of blobs) {
+    await call({ action: "exec", sql: "CREATE TABLE blobs (blob_id TEXT PRIMARY KEY, title TEXT, data TEXT)" });
+    for (const { id, title, text } of blobs) {
       await call({
         action: "exec",
-        sql: "INSERT INTO blobs VALUES ($id, $data)",
-        params: { $id: id, $data: data },
+        sql: "INSERT INTO blobs VALUES ($id, $title, $data)",
+        params: { $id: id, $title: title, $data: text },
       });
     }
     const results = await call({ action: "exec", sql });
